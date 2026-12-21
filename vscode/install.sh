@@ -12,3 +12,8 @@ ln -sf "$here/ise-xst" "$HOME/.local/bin/ise-xst"
 ln -sf "$here/ise-isim" "$HOME/.local/bin/ise-isim"
 ln -sf "$here/tasks.json" "$dst"
 echo "installed: ise-xst, ise-isim in ~/.local/bin; user tasks.json -> $here/tasks.json"
+
+# status-bar Build/Test buttons (extension); reload the VS Code window afterwards
+vsix=$(mktemp -d)/ise-tools.vsix
+"$here/build_vsix.sh" "$vsix"
+code --install-extension "$vsix" --force

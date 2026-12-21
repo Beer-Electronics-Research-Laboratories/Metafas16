@@ -1,0 +1,17 @@
+{
+  "name": "ise-tools",
+  "displayName": "Xilinx ISE Tools",
+  "description": "Status-bar Build (XST) and Test (ISim) buttons for Xilinx ISE 14.7 projects.",
+  "version": "0.1.0",
+  "publisher": "kostasbuilts",
+  "engines": { "vscode": "^1.60.0" },
+  "categories": ["Other"],
+  "activationEvents": ["workspaceContains:**/*.v"],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "ise.build", "title": "ISE: XST Build" },
+      { "command": "ise.test", "title": "ISE: ISim Test" }
+    ]
+  }
+}
