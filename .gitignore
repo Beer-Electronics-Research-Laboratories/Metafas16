@@ -18,3 +18,11 @@ build/xst/
 build/isim/
 build/work/
 build/out/
+# ISE GUI outputs in the project root
+/top_s3e1600.*
+/top_s3e1600_*
+/webtalk_pn.xml
+/xst/
+/xlnx_auto_0_xdb/
+/isim/
+/_ngo/
