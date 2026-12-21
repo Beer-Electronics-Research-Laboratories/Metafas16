@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# ise-isim <testbench_top>: build with fuse and run in ISim. Run it from the project root.
+# Sources: rtl/*.v + sim/*.v if rtl/ exists, else *.v here. Output: build/isim/.
+# Fails if the testbench prints "RESULT: FAIL"; ISIM_TIMEOUT (default 300 s) stops a runaway sim.
+set -euo pipefail
+tb=${1:?usage: ise-isim <testbench_top>}
+# shellcheck source=/dev/null
+source "$(dirname "$(readlink -f "$0")")/../scripts/ise_env.sh"
+
+out=$PWD/build/isim
+mkdir -p "$out"
+if [[ -d rtl ]]; then dirs=(rtl sim); else dirs=(.); fi
+for d in "${dirs[@]}"; do
+    [[ -d $d ]] && find "$PWD/$d" -maxdepth 1 -name '*.v' | sort
+done | while read -r f; do echo "verilog work \"$f\""; done >"$out/$tb.prj"
+echo "verilog work \"$XILINX/verilog/src/glbl.v\"" >>"$out/$tb.prj"
+printf 'run all\nquit\n' >"$out/run.cmd"
+cd "$out"
+fuse -intstyle ise -incremental -L unisims_ver -prj "$tb.prj" -o "$tb.exe" "work.$tb" work.glbl
+timeout "${ISIM_TIMEOUT:-300}" "./$tb.exe" -tclbatch run.cmd | tee "$tb.log"
+if grep -q "RESULT: FAIL" "$tb.log"; then exit 1; fi

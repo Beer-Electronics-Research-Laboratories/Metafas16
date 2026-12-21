@@ -14,3 +14,5 @@ xst/
 *.log
 tools/bin/
 sim/work/
+build/xst/
+build/isim/
