@@ -4,6 +4,8 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 # shellcheck source=/dev/null
 source "$root/scripts/ise_env.sh"
+# no windrvr6 kernel module on modern Linux: Xilinx's libusb shim lets iMPACT reach the USB cable
+[[ -f /opt/Xilinx/usb-driver/libusb-driver.so ]] && export LD_PRELOAD=/opt/Xilinx/usb-driver/libusb-driver.so
 bit=$(readlink -f "${1:-$root/build/out/top_s3e1600.bit}")
 [[ -f $bit ]] || { echo "program.sh: $bit not found (run build/build.sh first)" >&2; exit 1; }
 cd "$(mktemp -d)"

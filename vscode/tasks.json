@@ -40,6 +40,14 @@
           "message": 4
         }
       }
+    },
+    {
+      "label": "ISE: iMPACT upload (build/program.sh)",
+      "type": "shell",
+      "command": "test -x build/program.sh || { echo 'no build/program.sh in this workspace'; exit 1; }; build/program.sh",
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true },
+      "problemMatcher": []
     }
   ]
 }

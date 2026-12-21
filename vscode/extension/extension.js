@@ -8,13 +8,16 @@ const BUTTONS = [
   { command: 'ise.test', text: '$(beaker) ISim Test', priority: 100,
     tooltip: 'Build and run the open Verilog file (as testbench top) in ISim',
     task: 'ISE: ISim run (current file = testbench top)' },
+  { command: 'ise.upload', text: '$(cloud-upload) Upload', priority: 99, anyFile: true,
+    tooltip: 'Download build/out/top_s3e1600.bit to the FPGA with iMPACT (build/program.sh)',
+    task: 'ISE: iMPACT upload (build/program.sh)' },
 ];
 
 exports.activate = (ctx) => {
   for (const b of BUTTONS) {
     ctx.subscriptions.push(vscode.commands.registerCommand(b.command, async () => {
       const editor = vscode.window.activeTextEditor;
-      if (!editor || !editor.document.fileName.endsWith('.v')) {
+      if (!b.anyFile && (!editor || !editor.document.fileName.endsWith('.v'))) {
         vscode.window.showWarningMessage('Open the Verilog file (top module or testbench) first.');
         return;
       }
