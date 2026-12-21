@@ -16,3 +16,5 @@ tools/bin/
 sim/work/
 build/xst/
 build/isim/
+build/work/
+build/out/

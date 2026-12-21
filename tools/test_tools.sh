@@ -55,7 +55,7 @@ vec() {
         ok "vec$n asm  '$text' = $hex"
     else bad "vec$n asm" "'$text' did not assemble to $hex: $(head -1 "$tmp/v.hex" 2>/dev/null) $(cat "$tmp/v.err")"; fi
     # shellcheck disable=SC2086
-    "$bin/tomato_model" "$tmp/p.hex" "${args[@]}" --steps 1 --set PC=$pc $sets >"$tmp/out"
+    "$bin/metafas16_model" "$tmp/p.hex" "${args[@]}" --steps 1 --set PC=$pc $sets >"$tmp/out"
     expect "vec$n model '$text'" "$tmp/out" "$@"
 }
 vec 1  "ADD R3, R1, R2"   0x0650 0 "R1=0x0005 R2=0x0007" - R3=000c
@@ -83,20 +83,20 @@ vec 21 "ADDSP -4"         0xD03C 0 "" - SP=fffc
 echo "== 6.4 programs =="
 prog() { "$bin/asm" "$root/programs/$1.asm" "$tmp/$1.hex"; }
 prog sum && check_words "sum.asm = spec hex" "$tmp/sum.hex" 0:1200 1:140A 2:0250 3:14BF 4:543D 5:3200 6:8006
-"$bin/tomato_model" "$tmp/sum.hex" >"$tmp/sum.out"
+"$bin/metafas16_model" "$tmp/sum.hex" >"$tmp/sum.out"
 expect "sum: M[0]=0x37, halts at 006" "$tmp/sum.out" "M[00]=0037" PC=006
 
 prog nested_call && check_words "nested_call.asm = spec hex" "$tmp/nested_call.hex" \
     0:9004 1:3200 2:8002 4:BE00 5:1241 6:900A 7:CE00 8:A1C0 A:1242 B:A1C0
-"$bin/tomato_model" "$tmp/nested_call.hex" >"$tmp/nested.out"
+"$bin/metafas16_model" "$tmp/nested_call.hex" >"$tmp/nested.out"
 expect "nested_call: M[0]=3 SP=0 halts at 002" "$tmp/nested.out" "M[00]=0003" SP=0000 PC=002
 
 prog protect && check_words "protect.asm words" "$tmp/protect.hex" \
     0:9001 1:1209 2:3200 3:1E05 4:1C05 5:2E00 6:D03C 7:1380 8:CC00 9:C000 A:E000 B:F123 C:800C
-"$bin/tomato_model" "$tmp/protect.hex" >"$tmp/protect.out"
+"$bin/metafas16_model" "$tmp/protect.hex" >"$tmp/protect.out"
 expect "protect: guard + reserved opcodes" "$tmp/protect.out" PC=00c SP=fffe R1=fffc R2=0000 R3=0000 R4=0000 R5=0000 R7=0001 "M[00]=0009"
 
-prog all_instr && "$bin/tomato_model" "$tmp/all_instr.hex" >"$tmp/all.out"
+prog all_instr && "$bin/metafas16_model" "$tmp/all_instr.hex" >"$tmp/all.out"
 expect "all_instr: checksum c22e (derived independently in shell arithmetic), SP=0, halts at 059" "$tmp/all.out" "M[00]=c22e" SP=0000 PC=059
 
 echo "== assembler error checks =="
@@ -137,13 +137,13 @@ for s in $(seq 1 20); do
     done <"$tmp/c.hex"
 done
 [[ ${#ops[@]} -eq 16 && ${#fns[@]} -eq 8 ]] && ok "randprog covers 16 opcodes and 8 functs" || bad randprog "coverage ${#ops[@]} ops ${#fns[@]} functs"
-"$bin/tomato_model" "$tmp/r1.hex" --dmem "$tmp/r1.dmem.hex" --steps 2000 >"$tmp/m1.out"
-"$bin/tomato_model" "$tmp/r1.hex" --dmem "$tmp/r1.dmem.hex" --steps 2000 >"$tmp/m2.out"
+"$bin/metafas16_model" "$tmp/r1.hex" --dmem "$tmp/r1.dmem.hex" --steps 2000 >"$tmp/m1.out"
+"$bin/metafas16_model" "$tmp/r1.hex" --dmem "$tmp/r1.dmem.hex" --steps 2000 >"$tmp/m2.out"
 "$bin/statecmp" "$tmp/m1.out" "$tmp/m2.out" >/dev/null && ok "statecmp: identical dumps exit 0" || bad statecmp "identical dumps differ"
 { echo "PC=zzz"; tail -n +2 "$tmp/m1.out"; } >"$tmp/m3.out"
 if "$bin/statecmp" "$tmp/m1.out" "$tmp/m3.out" >"$tmp/cmp.txt"; then bad statecmp "different dumps reported equal"
 else ok "statecmp: difference found ($(cut -c1-60 "$tmp/cmp.txt"))"; fi
-"$bin/tomato_model" "$tmp/sum.hex" --trace 2>"$tmp/trace.txt" >/dev/null
+"$bin/metafas16_model" "$tmp/sum.hex" --trace 2>"$tmp/trace.txt" >/dev/null
 [[ $(wc -l <"$tmp/trace.txt") -gt 5 ]] && ok "model --trace prints one line per instruction" || bad trace "no trace"
 
 echo "---- $pass passed, $fail failed ----"

@@ -25,6 +25,8 @@ run
 -opt_mode Speed
 -opt_level 1
 XST
+# XST resolves $readmemh files relative to its run directory: give module-level synthesis a zero ROM
+[[ -e $out/imem.hex ]] || for ((i = 0; i < 256; i++)); do echo 0000; done >"$out/imem.hex"
 cd "$out"
 rc=0; xst -ifn "$top.xst" -ofn "$top.syr" || rc=$?
 echo "---- XST summary ($out/$top.syr) ----"

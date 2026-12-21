@@ -1,4 +1,4 @@
-// TOMATO-16 two-pass assembler (C++11).
+// Metafas16 two-pass assembler (C++11).
 // Usage: asm <in.asm> <out.hex> [out.lst]
 //   out.hex: exactly 256 lines of 4 hex digits ($readmemh); out.lst defaults to out.hex with .lst
 #include <cctype>

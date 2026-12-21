@@ -1,6 +1,6 @@
-/* TOMATO-16 golden reference model + command-line wrapper (C99).
+/* Metafas16 golden reference model + command-line wrapper (C99).
  *
- * Usage: tomato_model <prog.hex> [--dmem init.hex] [--steps N]
+ * Usage: metafas16_model <prog.hex> [--dmem init.hex] [--steps N]
  *                     [--set R1=0x0005 ... SP=0xFFFF PC=0x010] [--trace]
  *
  * Runs N steps (default 100000) or until HALT (an instruction that leaves PC
@@ -15,26 +15,26 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* ===== core: verbatim from the TOMATO-16 specification ===== */
+/* ===== core: verbatim from the Metafas16 specification ===== */
 typedef struct {
     uint16_t R[8];      /* R0 and R6 slots unused: R0 reads 0, index 6 reads SP */
     uint16_t SP;
     uint16_t pc;        /* 12-bit */
     uint16_t M[256];    /* data memory */
-} tomato_state;
+} metafas16_state;
 
 static int sx6(uint16_t v) { v &= 63; return (v & 32) ? (int)v - 64 : (int)v; }
 
-static uint16_t rreg(const tomato_state *s, int r) {
+static uint16_t rreg(const metafas16_state *s, int r) {
     return r == 0 ? 0 : (r == 6 ? s->SP : s->R[r]);
 }
 
 /* write guard: R1-R5 always, R7 only for JAL/POP */
-static void wreg(tomato_state *s, int r, uint32_t v, int lr_ok) {
+static void wreg(metafas16_state *s, int r, uint32_t v, int lr_ok) {
     if ((r >= 1 && r <= 5) || (r == 7 && lr_ok)) s->R[r] = (uint16_t)v;
 }
 
-void tomato_step(tomato_state *s, uint16_t ins) {
+void metafas16_step(metafas16_state *s, uint16_t ins) {
     int op = ins >> 12, a = (ins >> 9) & 7, b = (ins >> 6) & 7, c = (ins >> 3) & 7, f = ins & 7;
     int i6 = sx6(ins);
     uint16_t i8 = ins & 0xFF, i12 = ins & 0xFFF;
@@ -84,21 +84,21 @@ static int load_hex(const char *path, uint16_t *dst) {
     FILE *f = fopen(path, "r");
     unsigned v;
     int n = 0, rc;
-    if (!f) { fprintf(stderr, "tomato_model: cannot open %s\n", path); return -1; }
+    if (!f) { fprintf(stderr, "metafas16_model: cannot open %s\n", path); return -1; }
     while ((rc = fscanf(f, "%x", &v)) == 1) {
         if (n >= 256 || v > 0xFFFF) {
-            fprintf(stderr, "tomato_model: %s: more than 256 words or value > 0xFFFF\n", path);
+            fprintf(stderr, "metafas16_model: %s: more than 256 words or value > 0xFFFF\n", path);
             fclose(f);
             return -1;
         }
         dst[n++] = (uint16_t)v;
     }
     fclose(f);
-    if (rc != EOF) { fprintf(stderr, "tomato_model: %s: bad hex token\n", path); return -1; }
+    if (rc != EOF) { fprintf(stderr, "metafas16_model: %s: bad hex token\n", path); return -1; }
     return 0;
 }
 
-static int apply_set(tomato_state *s, const char *arg) {
+static int apply_set(metafas16_state *s, const char *arg) {
     char name[8], *end;
     const char *eq = strchr(arg, '=');
     unsigned long v;
@@ -119,7 +119,7 @@ static int apply_set(tomato_state *s, const char *arg) {
     return 0;
 }
 
-static void dump(const tomato_state *s, FILE *f) {
+static void dump(const metafas16_state *s, FILE *f) {
     int i;
     fprintf(f, "PC=%03x\nSP=%04x\n", s->pc & 0xFFF, s->SP);
     for (i = 1; i <= 7; i++)
@@ -127,7 +127,7 @@ static void dump(const tomato_state *s, FILE *f) {
     for (i = 0; i < 256; i++) fprintf(f, "M[%02x]=%04x\n", i, s->M[i]);
 }
 
-static void trace_line(const tomato_state *o, const tomato_state *n, uint16_t ins) {
+static void trace_line(const metafas16_state *o, const metafas16_state *n, uint16_t ins) {
     int i;
     fprintf(stderr, "%03x: %04x", o->pc, ins);
     for (i = 1; i <= 7; i++)
@@ -139,7 +139,7 @@ static void trace_line(const tomato_state *o, const tomato_state *n, uint16_t in
 }
 
 int main(int argc, char **argv) {
-    static tomato_state st, old;
+    static metafas16_state st, old;
     uint16_t prog[256] = {0};
     const char *prog_path = NULL, *dmem_path = NULL;
     unsigned long steps = 100000, i;
@@ -153,7 +153,7 @@ int main(int argc, char **argv) {
             /* consume NAME=VALUE arguments up to the next option; applied after loading */
             while (a + 1 < argc && strncmp(argv[a + 1], "--", 2) != 0) {
                 if (apply_set(&st, argv[++a])) {
-                    fprintf(stderr, "tomato_model: bad --set argument '%s'\n", argv[a]);
+                    fprintf(stderr, "metafas16_model: bad --set argument '%s'\n", argv[a]);
                     return 2;
                 }
             }
@@ -163,14 +163,14 @@ int main(int argc, char **argv) {
             return 2;
         }
     }
-    if (!prog_path) { fprintf(stderr, "tomato_model: no program given\n"); return 2; }
+    if (!prog_path) { fprintf(stderr, "metafas16_model: no program given\n"); return 2; }
     if (load_hex(prog_path, prog)) return 2;
     if (dmem_path && load_hex(dmem_path, st.M)) return 2;
 
     for (i = 0; i < steps; i++) {
         uint16_t ins = prog[st.pc & 0xFF]; /* IMEM is addressed by PC[7:0] */
         old = st;
-        tomato_step(&st, ins);
+        metafas16_step(&st, ins);
         if (trace) trace_line(&old, &st, ins);
         if (st.pc == old.pc) break; /* HALT */
     }
