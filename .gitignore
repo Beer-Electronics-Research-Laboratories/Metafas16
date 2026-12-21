@@ -1,0 +1,14 @@
+_xmsgs/
+iseconfig/
+ipcore_dir/
+*.gise
+*_summary.html
+*.xreport
+_ngo/
+xst/
+*.ngc
+*.ngd
+*.ncd
+*.bit
+*.bgn
+*.log
