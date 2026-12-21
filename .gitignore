@@ -12,3 +12,5 @@ xst/
 *.bit
 *.bgn
 *.log
+tools/bin/
+sim/work/
