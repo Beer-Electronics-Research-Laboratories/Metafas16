@@ -21,6 +21,7 @@ A 16-bit single-cycle CPU in Verilog-2001 for the Xilinx MicroBlaze Development 
 | `build/` | `build.sh`, `program.sh`, `top_s3e1600.ucf` |
 | `scripts/` | `ise_env.sh` sets up ISE 14.7 (Linux, `/opt/Xilinx/14.7/ISE_DS`, or `ISE_DS=...`) |
 | `vscode/` | global VS Code tasks and the status-bar extension (see below) |
+| `docs/` | [Programmer's manual](docs/PROGRAMMERS_MANUAL.md): instruction set, buttons, switches and LEDs |
 
 ## Simulate
 
