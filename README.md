@@ -73,7 +73,7 @@ Pins are from UG257 v1.1 Appendix B, checked against the Xilinx EDK board file `
 
 ## VS Code
 
-`vscode/install.sh` installs two global tasks, XST synthesize and ISim run (the open file is the top module or testbench). It also installs a small extension that adds Build (XST), Test (ISim) and Upload (iMPACT, runs `build/program.sh`) buttons to the status bar. Reload the VS Code window after installing.
+`vscode/install.sh` installs two global tasks, XST synthesize and ISim run (the open file is the top module or testbench). It also installs a small extension that adds Build (XST), Test (ISim) and Upload (iMPACT, runs `build/program.sh`) buttons to the status bar. It also keeps the ISE project (`Metafas16.xise`) in sync: new or deleted `.v` files in `rtl/`, `sim/` and the project root are added to or dropped from it (also runnable by hand: `ise-xise-sync`). Reload the VS Code window after installing.
 
 ## Verification results
 

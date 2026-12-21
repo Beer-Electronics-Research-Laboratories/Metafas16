@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# ise-xise-sync: register the workspace's Verilog files in the ISE project (*.xise in the current directory).
+# Design sources (rtl/*.v and *.v here) get Implementation + BehavioralSimulation, sim/*.v simulation only.
+# Adds missing files, drops entries whose file no longer exists, rewrites nothing if already in sync.
+set -euo pipefail
+xise=$(ls ./*.xise 2>/dev/null | head -1 || true)
+[[ -n $xise ]] || exit 0
+
+# drop entries for deleted .v files
+while IFS= read -r name; do
+    [[ -e $name ]] || sed -i "\|<file xil_pn:name=\"$name\"|,/<\/file>/d" "$xise"
+done < <(grep -o '<file xil_pn:name="[^"]*\.v"' "$xise" | cut -d'"' -f2)
+
+n=$(grep -c '<file ' "$xise" || true)
+blocks=
+add() {                                   # add <path> <design|sim>
+    grep -qF "xil_pn:name=\"$1\"" "$xise" && return
+    n=$((n + 1))
+    blocks+="    <file xil_pn:name=\"$1\" xil_pn:type=\"FILE_VERILOG\">"$'\n'
+    [[ $2 == design ]] && blocks+="      <association xil_pn:name=\"Implementation\" xil_pn:seqID=\"$n\"/>"$'\n'
+    blocks+="      <association xil_pn:name=\"BehavioralSimulation\" xil_pn:seqID=\"$n\"/>"$'\n    </file>\n'
+}
+for f in rtl/*.v *.v; do [[ -e $f ]] && { [[ $f == tb_* ]] && add "$f" sim || add "$f" design; }; done
+for f in sim/*.v;      do [[ -e $f ]] && add "$f" sim; done
+
+if [[ -n $blocks ]]; then
+    content=$(<"$xise")
+    printf '%s\n' "${content/'  </files>'/"$blocks  </files>"}" >"$xise"
+fi

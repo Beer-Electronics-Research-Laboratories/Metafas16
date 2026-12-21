@@ -1,8 +1,8 @@
 {
   "name": "ise-tools",
   "displayName": "Xilinx ISE Tools",
-  "description": "Status-bar Build (XST) and Test (ISim) buttons for Xilinx ISE 14.7 projects.",
-  "version": "0.2.0",
+  "description": "Status-bar Build (XST), Test (ISim) and Upload (iMPACT) buttons for Xilinx ISE 14.7 projects; keeps the .xise project in sync with the Verilog files.",
+  "version": "0.3.0",
   "publisher": "kostasbuilts",
   "engines": { "vscode": "^1.60.0" },
   "categories": ["Other"],

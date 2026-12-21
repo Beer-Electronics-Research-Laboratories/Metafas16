@@ -10,6 +10,7 @@ if [[ -e $dst && ! -L $dst ]]; then
 fi
 ln -sf "$here/ise-xst" "$HOME/.local/bin/ise-xst"
 ln -sf "$here/ise-isim" "$HOME/.local/bin/ise-isim"
+ln -sf "$here/ise-xise-sync" "$HOME/.local/bin/ise-xise-sync"
 ln -sf "$here/tasks.json" "$dst"
 echo "installed: ise-xst, ise-isim in ~/.local/bin; user tasks.json -> $here/tasks.json"
 
