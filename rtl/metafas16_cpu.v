@@ -8,6 +8,7 @@ module metafas16_cpu #(
     input  wire        ce,
     input  wire [2:0]  dbg_sel,
     output wire [15:0] dbg_val,
+    output wire [15:0] r1,
     output wire [11:0] pc,
     output wire [15:0] instr
 );
@@ -42,7 +43,7 @@ module metafas16_cpu #(
     write_guard u_wg (.RegWrite(RegWrite), .WA(wa), .JAL(JAL), .IsPOP(IsPOP), .rf_we(rf_we));
     regfile u_rf (
         .clk(clk), .ce(ce_run), .rf_we(rf_we), .RA1(ra1), .RA2(ra2), .RA3(dbg_sel),
-        .WA(wa), .WD(wb_data), .sp(sp), .RD1(rd1), .RD2(rd2), .RD3(rd3)
+        .WA(wa), .WD(wb_data), .sp(sp), .RD1(rd1), .RD2(rd2), .RD3(rd3), .r1_out(r1)
     );
     sext6 u_sx (.imm6(instr[5:0]), .y(imm_s));
     sp_adder u_spadd (.sp(sp), .SPDelta(SPDelta), .sext6(imm_s), .sp_next(sp_next));

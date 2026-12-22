@@ -3,6 +3,7 @@
 //   50 MHz -> DCM_SP (CLKDV /2) -> 25 MHz CPU clock.
 //   BTN_SOUTH reset | BTN_WEST run/halt | BTN_EAST single step | BTN_NORTH slow/fast
 //   SW[2:0] pick PC (0), registers (1-5, 7) or SP (6); SW[3] picks the byte shown on LED[7:0].
+//   Two external 7-segment digits show a byte of R1 (SW[3] picks the byte) as two hex digits.
 module top_s3e1600 #(
     parameter IMEM_INIT      = "imem.hex",
     parameter DEBOUNCE_BITS  = 19,        // 21 ms at 25 MHz
@@ -14,7 +15,10 @@ module top_s3e1600 #(
     input  wire       BTN_EAST,
     input  wire       BTN_NORTH,
     input  wire [3:0] SW,
-    output wire [7:0] LED
+    output wire [7:0] LED,
+    output reg  [7:0] seven_seg,   // DP g f e d c b a, 1 = lit (common cathode)
+    output reg        digit_1,     // 1 = low hex digit enabled
+    output reg        digit_2      // 1 = high hex digit enabled
 );
     // ---- clocking ----
     wire clk_in, clk0, clk0_bufg, clkdv, clk, locked;
@@ -75,11 +79,24 @@ module top_s3e1600 #(
     wire ce = run ? (fast | tick) : east_rise;
 
     // ---- CPU and LED display ----
-    wire [15:0] dbg_val;
+    wire [15:0] dbg_val, r1;
     metafas16_cpu #(.IMEM_INIT(IMEM_INIT)) u_cpu (
         .clk(clk), .rst(rst), .ce(ce), .dbg_sel(sw1[2:0]),
-        .dbg_val(dbg_val), .pc(), .instr()
+        .dbg_val(dbg_val), .r1(r1), .pc(), .instr()
     );
     assign LED = sw1[3] ? dbg_val[15:8] : dbg_val[7:0];
+
+    // ---- 7-segment display: one byte of R1 as two hex digits, one digit lit at a time ----
+    // SW[3] picks the byte, as for the LEDs. The digits swap every 2^15 clocks (about 380 Hz each pair).
+    wire [7:0] r1_byte = sw1[3] ? r1[15:8] : r1[7:0];
+    wire [7:0] seg_lo, seg_hi;
+    hex7seg u_seg_lo (.hex_in(r1_byte[3:0]), .seven_seg(seg_lo));
+    hex7seg u_seg_hi (.hex_in(r1_byte[7:4]), .seven_seg(seg_hi));
+    reg [15:0] mux_cnt = 16'd0;
+    always @(posedge clk) begin
+        mux_cnt <= mux_cnt + 16'd1;
+        if (!mux_cnt[15]) begin seven_seg <= seg_lo; digit_1 <= 1'b1; digit_2 <= 1'b0; end
+        else              begin seven_seg <= seg_hi; digit_1 <= 1'b0; digit_2 <= 1'b1; end
+    end
 endmodule
 `default_nettype wire

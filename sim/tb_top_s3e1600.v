@@ -5,10 +5,12 @@ module tb_top_s3e1600;
     reg        clk50 = 1'b0;
     reg        south = 1'b0, west = 1'b0, east = 1'b0, north = 1'b0;
     reg  [3:0] sw = 4'd0;
-    wire [7:0] led;
+    wire [7:0] led, seg;
+    wire       dig1, dig2;
 
     top_s3e1600 dut (.CLK_50MHZ(clk50), .BTN_SOUTH(south), .BTN_WEST(west), .BTN_EAST(east),
-                     .BTN_NORTH(north), .SW(sw), .LED(led));
+                     .BTN_NORTH(north), .SW(sw), .LED(led),
+                     .seven_seg(seg), .digit_1(dig1), .digit_2(dig2));
     always #10 clk50 = ~clk50;
 
     integer errors = 0, i;
@@ -45,6 +47,17 @@ module tb_top_s3e1600;
         expect_led(4'b0001, 8'h04, "R1 after 7 steps");
         expect_led(4'b0000, 8'h01, "PC after 7 steps");
         expect_led(4'b1001, 8'h00, "R1 high byte");
+
+        // 7-segment display shows R1 (= 0x0004): low digit 4, high digit 0, one digit enabled at a time
+        sw = 4'b0000; #200;
+        wait (dig1 === 1'b1 && dig2 === 1'b0); #100;
+        if (seg !== 8'b01100110) begin errors = errors + 1; $display("FAIL 7seg low digit: %b, expected 4", seg); end
+        wait (dig1 === 1'b0 && dig2 === 1'b1); #100;
+        if (seg !== 8'b00111111) begin errors = errors + 1; $display("FAIL 7seg high digit: %b, expected 0", seg); end
+        sw = 4'b1000; #200;               // SW3 = 1 shows the high byte of R1 (0x00)
+        wait (dig1 === 1'b1 && dig2 === 1'b0); #100;
+        if (seg !== 8'b00111111) begin errors = errors + 1; $display("FAIL 7seg high-byte mode: %b, expected 0", seg); end
+        sw = 4'b0000;
 
         // east is ignored while running; fast run, then halt
         r1_before = 8'h04;

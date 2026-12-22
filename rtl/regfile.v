@@ -13,9 +13,11 @@ module regfile (
     input  wire [15:0] sp,
     output reg  [15:0] RD1,
     output reg  [15:0] RD2,
-    output reg  [15:0] RD3
+    output reg  [15:0] RD3,
+    output wire [15:0] r1_out        // R1 always visible (board 7-segment display)
 );
     reg [15:0] r1, r2, r3, r4, r5, r7;
+    assign r1_out = r1;
 
     always @(posedge clk)
         if (ce && rf_we)

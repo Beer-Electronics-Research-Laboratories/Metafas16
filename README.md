@@ -67,6 +67,7 @@ build/program.sh                           # download over the on-board USB JTAG
 | `BTN_NORTH` | toggle slow (about 2 Hz) / fast (25 MHz) |
 | `SW[2:0]` | what the LEDs show: 0 = PC, 1-5 = R1-R5, 6 = SP, 7 = LR |
 | `SW[3]` | 0 = low byte, 1 = high byte |
+| 7-segment (external) | two hex digits showing R1 (low byte, or high byte with `SW[3]`); pins in the UCF, see the [manual](docs/PROGRAMMERS_MANUAL.md) |
 
 The demo (`demo_counter.asm`) counts R1 upward. Press `BTN_WEST` to run, set `SW = 0001`, and the LEDs count at about 1 increment per second in slow mode.
 

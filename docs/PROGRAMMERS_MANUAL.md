@@ -69,6 +69,20 @@ There are 8 LEDs. **LED7 is on the left and is the most significant bit. LED0 is
 
 The LEDs only show a value you pick with the switches. There is no separate "running" light. To tell whether the CPU is running, watch the PC (`SW = 0000`) or a counting register.
 
+### 7-segment display (R1)
+
+The MicroBlaze board has no 7-segment display of its own. The design drives an external two-digit, common-cathode display that you wire to FPGA pins. It always shows **R1**, whatever the switches say, as two hex digits (for example `3F`):
+
+- SW3 = 0 shows R1 bits 7..0, SW3 = 1 shows R1 bits 15..8. This is the same byte the LEDs show for R1.
+- The two digits are lit one at a time, about 380 times a second, so they look steady.
+- Signals and pins (the same as your `vhdl_learing_VGA` project, listed in `build/top_s3e1600.ucf`):
+
+| Signal | Pin | Meaning |
+|---|---|---|
+| `seven_seg<0>` ... `<7>` | F7, A6, D5, B4, A4, E7, B6, C5 | segments a, b, c, d, e, f, g, DP (1 = lit) |
+| `digit_1` | D7 | 1 = low hex digit (R1 bits 3..0) is enabled |
+| `digit_2` | C7 | 1 = high hex digit (R1 bits 7..4) is enabled |
+
 ### Reading a 16-bit value
 
 You need two readings: SW3 = 0 for the low byte, then SW3 = 1 for the high byte.
